@@ -744,6 +744,17 @@ SRC_VMS =	\
 		src/xxd/Make_vms.mms \
 		vimtutor.com \
 
+# Source files for WebAssembly (in the extra archive).
+SRC_WASM =	\
+		src/os_wasm.c \
+		src/proto/os_wasm.pro \
+		src/wasm/Makefile \
+		src/wasm/README.md \
+		src/wasm/index.html \
+		src/wasm/vim_library.js \
+		src/wasm/vimwasm.js \
+		src/wasm/vimwasm_worker.js \
+
 # Source files for QNX (in the extra archive).
 SRC_QNX =	\
 		src/os_qnx.c \
@@ -761,6 +772,7 @@ SRC_EXTRA =	\
 		$(SRC_HAIKU) \
 		$(SRC_MAC) \
 		$(SRC_QNX) \
+		$(SRC_WASM) \
 		$(SRC_VMS) \
 		README_os390.txt \
 		src/link.390 \

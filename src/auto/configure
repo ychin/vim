@@ -5005,6 +5005,32 @@ printf "%s\n" "yes" >&6; };;
 printf "%s\n" "no" >&6; };;
 esac
 
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for Emscripten" >&5
+printf %s "checking for Emscripten... " >&6; }
+
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+#ifdef __EMSCRIPTEN__
+vim_is_emscripten
+#endif
+
+_ACEOF
+if (eval "$ac_cpp conftest.$ac_ext") 2>&5 |
+  $EGREP "vim_is_emscripten" >/dev/null 2>&1
+then :
+  EMSCRIPTEN=yes; { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: yes" >&5
+printf "%s\n" "yes" >&6; }
+    OS_EXTRA_SRC=os_wasm.c; OS_EXTRA_OBJ=objects/os_wasm.o
+    printf "%s\n" "#define HAVE_TGETENT 1" >>confdefs.h
+
+else $as_nop
+  EMSCRIPTEN=no; { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+fi
+rm -rf conftest*
+
+
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for Darwin (Mac OS X)" >&5
 printf %s "checking for Darwin (Mac OS X)... " >&6; }
 if test "$vim_cv_uname_output" = Darwin; then
@@ -13763,7 +13789,7 @@ printf "%s\n" "no terminal library found" >&6; }
   fi
 fi
 
-if test "x$olibs" = "x$LIBS"; then
+if test "x$olibs" = "x$LIBS" -a "$EMSCRIPTEN" != yes; then
   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for tgetent()" >&5
 printf %s "checking for tgetent()... " >&6; }
   cat confdefs.h - <<_ACEOF >conftest.$ac_ext

@@ -3595,6 +3595,9 @@ objects/os_qnx.o: os_qnx.c $(VIM_H_DEPENDENCIES)
 objects/os_haiku.rsrc: auto/os_haiku.rdef
 	cat $< | $(CCC) -E - | grep -v '^#' | rc -o "$@" -
 
+objects/os_wasm.o: os_wasm.c $(VIM_H_DEPENDENCIES)
+	$(CCC) -o $@ os_wasm.c
+
 objects/os_macosx.o: os_macosx.m
 	$(CCC) -o $@ os_macosx.m
 

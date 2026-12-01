@@ -237,6 +237,19 @@ case $vim_cv_uname_output in
     *)		QNX=no; AC_MSG_RESULT(no);;
 esac
 
+dnl Check for Emscripten: building a WebAssembly version to run in a browser.
+dnl There is no terminal library, the few termcap functions that Vim needs are
+dnl in os_wasm.c and the builtin termcap entries are used.
+AC_MSG_CHECKING(for Emscripten)
+AC_EGREP_CPP(vim_is_emscripten, [
+#ifdef __EMSCRIPTEN__
+vim_is_emscripten
+#endif
+], [EMSCRIPTEN=yes; AC_MSG_RESULT(yes)
+    OS_EXTRA_SRC=os_wasm.c; OS_EXTRA_OBJ=objects/os_wasm.o
+    AC_DEFINE(HAVE_TGETENT)],
+   [EMSCRIPTEN=no; AC_MSG_RESULT(no)])
+
 dnl Check for Darwin and MacOS X
 dnl We do a check for MacOS X in the very beginning because there
 dnl are a lot of other things we need to change besides GUI stuff
@@ -3766,7 +3779,7 @@ int main() {char *s; s=(char *)tgoto("%p1%d", 0, 1); exit(0); }])],
   fi
 fi
 
-if test "x$olibs" = "x$LIBS"; then
+if test "x$olibs" = "x$LIBS" -a "$EMSCRIPTEN" != yes; then
   AC_MSG_CHECKING([for tgetent()])
   AC_LINK_IFELSE([AC_LANG_PROGRAM([int tgetent(char *, const char *);],
       [[char s[10000]; int res = tgetent(s, "thisterminaldoesnotexist");]])],

@@ -226,6 +226,7 @@ Remarks about specific systems ~
 |os_risc.txt|	RISC-OS
 |os_unix.txt|	Unix
 |os_vms.txt|	VMS
+|os_wasm.txt|	WebAssembly, running Vim in a web browser
 |os_win32.txt|	MS-Windows
 						*standard-plugin-list*
 Standard plugins ~

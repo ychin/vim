@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vim</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+  <style>
+    html, body { height: 100%; margin: 0; background: #000; }
+    #terminal { height: 100%; }
+    #message { color: #ccc; font-family: sans-serif; padding: 1em; }
+  </style>
+</head>
+<body>
+  <div id="terminal"></div>
+  <div id="message" hidden></div>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
+  <script type="module">
+    // Example of running Vim in a web page with xterm.js.
+    // Add "?thread=main" to the URL to run Vim in the main thread instead of
+    // in a Web Worker.  Add "?persistent" to keep the files in the home
+    // directory.
+    import { VimWasm } from './vimwasm.js';
+
+    const params = new URLSearchParams(location.search);
+    const message = (text) => {
+      const el = document.getElementById('message');
+      el.textContent = text;
+      el.hidden = false;
+    };
+
+    const term = new Terminal({ fontSize: 14, cursorBlink: true });
+    const fit = new FitAddon.FitAddon();
+    term.loadAddon(fit);
+    term.open(document.getElementById('terminal'));
+    fit.fit();
+    new ResizeObserver(() => fit.fit()).observe(document.getElementById('terminal'));
+
+    const vim = new VimWasm({
+      terminal: term,
+      worker: params.get('thread') != 'main',
+      persistent: params.has('persistent'),
+      onExit: (status) => {
+        document.getElementById('terminal').hidden = true;
+        message(`Vim exited with status ${status}.  Reload the page to start again.`);
+      },
+    });
+    // For experimenting in the browser console.
+    window.vim = vim;
+    window.vimterm = term;
+    try {
+      await vim.start();
+      term.focus();
+      window.vimstarted = true;
+    } catch (e) {
+      message(String(e));
+    }
+  </script>
+</body>
+</html>

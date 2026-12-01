@@ -37,6 +37,9 @@
 # endif
 # if defined(UNIX) || defined(VMS)
 #  include "os_unix.pro"
+#  ifdef __EMSCRIPTEN__
+#   include "os_wasm.pro"
+#  endif
 # endif
 # ifdef MSWIN
 #  include "os_win32.pro"

@@ -138,6 +138,9 @@ os_qnx.txt:
 os_risc.txt:
 	touch $@
 
+os_wasm.txt:
+	touch $@
+
 os_win32.txt:
 	touch $@
 

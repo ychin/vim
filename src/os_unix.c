@@ -158,7 +158,7 @@ static int  WaitForChar(long msec, int *interrupted, int ignore_input);
 static int  WaitForCharOrMouse(long msec, int *interrupted, int ignore_input);
 #ifdef VMS
 int  RealWaitForChar(int, long, int *, int *interrupted);
-#else
+#elif !defined(__EMSCRIPTEN__)	// for Emscripten it is in os_wasm.c
 static int  RealWaitForChar(int, long, int *, int *interrupted);
 #endif
 
@@ -700,7 +700,10 @@ mch_delay(long msec, int flags)
 		msec = total;
 	    total -= msec;
 #endif
-#ifdef HAVE_NANOSLEEP
+#ifdef __EMSCRIPTEN__
+	// Must not block the JavaScript event loop.
+	mch_wasm_delay(msec);
+#elif defined(HAVE_NANOSLEEP)
 	{
 	    struct timespec ts;
 
@@ -6608,6 +6611,7 @@ WaitForCharOrMouse(long msec, int *interrupted, int ignore_input)
 }
 
 #ifndef VMS
+# ifndef __EMSCRIPTEN__	    // RealWaitForChar() is in os_wasm.c
 /*
  * Wait "msec" msec until a character is available from file descriptor "fd".
  * "msec" == 0 will check for characters once.
@@ -7011,6 +7015,7 @@ select_eintr:
 
     return result;
 }
+# endif // !__EMSCRIPTEN__
 
 /*
  * Expand a path into all matching files and/or directories.  Handles "*",
@@ -8802,7 +8807,8 @@ xsmp_close(void)
 }
 #endif // USE_XSMP
 
-#if defined(FEAT_RELTIME)
+// For Emscripten start_timeout() and stop_timeout() are in os_wasm.c.
+#if defined(FEAT_RELTIME) && !defined(__EMSCRIPTEN__)
 # if defined(PROF_NSEC)
 /*
  * Implement timeout with timer_create() and timer_settime().

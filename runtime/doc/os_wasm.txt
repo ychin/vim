@@ -1,0 +1,66 @@
+*os_wasm.txt*	For Vim version 9.2.  Last change: 2026 Dec 01
+
+
+		  VIM REFERENCE MANUAL	  by Bram Moolenaar
+
+
+						*WebAssembly* *wasm*
+This file contains the particularities for the WebAssembly version of Vim,
+which runs in a web browser.  For matters not discussed in this file, Vim
+behaves very much like the Unix |os_unix.txt| version.
+
+ 1. General			|wasm-general|
+ 2. Compiling Vim		|wasm-compiling|
+ 3. Files			|wasm-files|
+ 4. Limitations			|wasm-limitations|
+
+==============================================================================
+1. General						*wasm-general*
+
+Vim can be compiled to WebAssembly with Emscripten.  It is the terminal
+version of Vim.  The terminal is provided by the web page, using a terminal
+emulator written in JavaScript that is compatible with xterm, such as
+xterm.js.  Vim can run in a Web Worker or in the main thread of the page.
+
+To check for this version in a Vim script: >
+	if has('wasm')
+<
+The browser must support JSPI (JavaScript Promise Integration).  It is used to
+suspend Vim while it waits for a typed character or sleeps, without blocking
+the browser.  No special HTTP headers are needed on the web server.
+
+==============================================================================
+2. Compiling Vim					*wasm-compiling*
+
+Vim is compiled with the Emscripten SDK, see src/wasm/README.md in the source
+distribution.  That file also explains how to put Vim in a web page.
+
+==============================================================================
+3. Files						*wasm-files*
+
+Vim uses a file system that only exists in memory.  It contains the runtime
+files in "/usr/share/vim/runtime".  The home directory is "/home/web_user".
+
+Files that were written are lost when the page is closed, unless the page
+that Vim is embedded in arranges for the home directory to be stored by the
+browser.  The page can also read and write files, e.g. to offer a file for
+download.
+
+==============================================================================
+4. Limitations						*wasm-limitations*
+
+There is no operating system that Vim can use, therefore:
+- Other programs cannot be started.  Shell commands, such as |:!| and
+  |system()|, fail with "Cannot fork".  There is no |job| and |channel|
+  support and no |terminal| window.
+- The translated messages and menus are not available.
+- The system clipboard cannot be accessed directly.  If the terminal emulator
+  supports the OSC 52 escape sequence then the |package-osc52| can be used.
+- The depth of nested function calls is limited by the stack size that the
+  browser provides, which is less than on most other systems.  The default
+  value of 'maxfuncdepth' works.
+
+A typed CTRL-C is only noticed when Vim checks for it, which interrupts a
+script or a command that takes long, as on other systems.
+
+ vim:tw=78:ts=8:noet:ft=help:norl:

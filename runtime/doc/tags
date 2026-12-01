@@ -6052,6 +6052,7 @@ W24	gui_x11.txt	/*W24*
 WORD	motion.txt	/*WORD*
 WSL	os_win32.txt	/*WSL*
 WWW	intro.txt	/*WWW*
+WebAssembly	os_wasm.txt	/*WebAssembly*
 Win32	os_win32.txt	/*Win32*
 WinBar	gui.txt	/*WinBar*
 WinClosed	autocmd.txt	/*WinClosed*
@@ -9720,6 +9721,7 @@ os_qnx.txt	os_qnx.txt	/*os_qnx.txt*
 os_risc.txt	os_risc.txt	/*os_risc.txt*
 os_unix.txt	os_unix.txt	/*os_unix.txt*
 os_vms.txt	os_vms.txt	/*os_vms.txt*
+os_wasm.txt	os_wasm.txt	/*os_wasm.txt*
 os_win32.txt	os_win32.txt	/*os_win32.txt*
 osc52-install	usr_05.txt	/*osc52-install*
 other-features	vi_diff.txt	/*other-features*
@@ -11897,6 +11899,11 @@ w:quickfix_title	quickfix.txt	/*w:quickfix_title*
 w:var	eval.txt	/*w:var*
 waittime	channel.txt	/*waittime*
 warningmsg-variable	eval.txt	/*warningmsg-variable*
+wasm	os_wasm.txt	/*wasm*
+wasm-compiling	os_wasm.txt	/*wasm-compiling*
+wasm-files	os_wasm.txt	/*wasm-files*
+wasm-general	os_wasm.txt	/*wasm-general*
+wasm-limitations	os_wasm.txt	/*wasm-limitations*
 wayland	wayland.txt	/*wayland*
 wayland-and-x11	wayland.txt	/*wayland-and-x11*
 wayland-gui	wayland.txt	/*wayland-gui*

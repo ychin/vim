@@ -66,6 +66,7 @@ DOCS = \
 	os_risc.txt \
 	os_unix.txt \
 	os_vms.txt \
+	os_wasm.txt \
 	os_win32.txt \
 	pattern.txt \
 	pi_getscript.txt \
@@ -222,6 +223,7 @@ HTMLS = \
 	os_risc.html \
 	os_unix.html \
 	os_vms.html \
+	os_wasm.html \
 	os_win32.html \
 	pattern.html \
 	pi_getscript.html \

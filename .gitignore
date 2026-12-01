@@ -111,6 +111,9 @@ src/README.txt
 # other files possibly created by tools
 src/cscope.out
 
+# WebAssembly: files for the web
+src/wasm/dist
+
 # Linter/language server files
 /.cache/clangd/
 /.ccls-cache/
