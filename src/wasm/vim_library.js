@@ -40,8 +40,10 @@ addToLibrary({
       };
       TTY.stream_ops.write = (stream, buffer, offset, length) => {
         if (length) {
-          // Make a copy, "buffer" is a view on the WebAssembly memory.
-          VimHost.output(buffer.slice(offset, offset + length));
+          // Make a copy, "buffer" is a view on the WebAssembly memory.  It can
+          // be an Int8Array, the terminal needs unsigned bytes.
+          VimHost.output(new Uint8Array(buffer.buffer,
+                                 buffer.byteOffset + offset, length).slice());
         }
         return length;
       };

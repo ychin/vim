@@ -22,6 +22,25 @@ export function fsError(e) {
   return e?.errno ? `File system error ${e.errno}` : String(e);
 }
 
+// Turn a BCP 47 language tag, such as 'pt-BR', into a locale name for Vim,
+// such as 'pt_BR.UTF-8'.  Returns undefined when that is not possible.
+export function vimLocale(tag) {
+  const m = /^([a-z]{2,3})(?:-([a-z]{4}))?(?:-([a-z]{2}|\d{3}))?(?:-.*)?$/i
+    .exec(tag ?? '');
+  if (!m) {
+    return undefined;
+  }
+  const lang = m[1].toLowerCase();
+  const script = m[2]?.toLowerCase();
+  let region = m[3]?.toUpperCase();
+  if (lang == 'zh') {
+    // Only Simplified (zh_CN) and Traditional (zh_TW) Chinese exist.
+    region = script == 'hant' ||
+      (!script && ['TW', 'HK', 'MO'].includes(region)) ? 'TW' : 'CN';
+  }
+  return (region ? `${lang}_${region}` : lang) + '.UTF-8';
+}
+
 // Start Vim in the current thread, which can be the main thread or a worker.
 // Returns the Emscripten module.
 //
@@ -29,7 +48,9 @@ export function fsError(e) {
 //	args		list of command line arguments for Vim
 //	files		object with files to create: {path: contents}
 //	cwd		directory to start Vim in, default is the home directory
-//	env		object with environment variables
+//	env		object with environment variables, overrules "lang"
+//	lang		language as a BCP 47 tag, e.g. 'de-DE', used to set
+//			$LANG; default is navigator.language
 //	persistent	keep the home directory in the IndexedDB of the browser
 //	cols, rows	size of the terminal
 // "host":
@@ -50,6 +71,14 @@ export async function runVim(options, host) {
   });
 
   Module = await createVim({
+    // The C library reads the environment before createVim() returns.
+    preRun: [(mod) => {
+      const locale = vimLocale(options.lang ?? globalThis.navigator?.language);
+      if (locale) {
+        mod.ENV.LANG = locale;
+      }
+      Object.assign(mod.ENV, options.env);
+    }],
     vimOutput: (bytes) => {
       host.output(bytes);
       // Vim writing to the terminal means something happened, save changed
@@ -81,7 +110,6 @@ export async function runVim(options, host) {
     FS.mkdirTree(dirname(path));
     FS.writeFile(path, contents);
   }
-  Object.assign(Module.ENV, options.env);
   FS.chdir(options.cwd ?? HOME);
   Module.vimResize(options.cols ?? 80, options.rows ?? 24);
 
@@ -124,6 +152,9 @@ export class VimWasm {
     }
     const term = this.terminal;
     const { terminal, onExit, worker, workerUrl, ...options } = this.options;
+    // A worker may have a different navigator.language, use the one of the
+    // page.
+    options.lang ??= navigator.language;
     if (term) {
       options.cols = term.cols;
       options.rows = term.rows;

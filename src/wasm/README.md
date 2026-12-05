@@ -9,7 +9,8 @@ a Web Worker (the default) or in the main thread.
 
 ## Building
 
-Install and activate the Emscripten SDK (tested with version 7.0.1), then:
+Install and activate the Emscripten SDK (tested with version 7.0.1).  The GNU
+gettext tools `msgfmt` and `msgconv` are also needed.  Then:
 
     cd src/wasm
     make
@@ -32,6 +33,12 @@ server that serves static files will do, no special HTTP headers are needed.
 
 See the top of the `Makefile` for what can be changed, e.g. `RUNTIME_EXCLUDE`
 to leave out runtime files to make `vim.data` smaller.
+
+The translated messages of all languages in `src/po` are included, which adds
+about 7 Mbyte to `vim.data` (2.7 Mbyte compressed).  Use `LANGUAGES` to
+include fewer, or none when empty:
+
+    make LANGUAGES="de fr ja"
 
 ## Using Vim in a page
 
@@ -66,6 +73,7 @@ Options for `new VimWasm()`:
 | `files`      | files to create before Vim starts: `{path: contents}`        |
 | `cwd`        | directory to start in, default is the home directory `/home/web_user` |
 | `env`        | environment variables: `{name: value}`                       |
+| `lang`       | language as a BCP 47 tag, such as `'de-DE'`, default is `navigator.language` of the page |
 | `persistent` | `true` to keep the home directory in the IndexedDB of the browser |
 | `onExit`     | function called with the exit status when Vim exits          |
 
@@ -84,6 +92,20 @@ Methods:
 
 Without a `terminal` the page must connect Vim itself, see `runVim()` in
 `vimwasm.js`.
+
+### Language
+
+`$LANG` is set from the `lang` option, e.g. `'pt-BR'` becomes `pt_BR.UTF-8`.
+For Chinese, `zh-Hant`, `zh-TW`, `zh-HK` and `zh-MO` select Traditional
+Chinese (`zh_TW`), other `zh` tags Simplified Chinese (`zh_CN`).  By default
+the language of the browser is used, `navigator.language` of the page, also
+when Vim runs in a Web Worker.  `LANG`, `LC_ALL` or `LC_MESSAGES` in `env`
+take precedence.  The message language can be changed in Vim:
+
+    :language messages de_DE.UTF-8
+
+Only messages are translated, e.g. `strftime()` uses English names.  Menu
+translations are not included.
 
 ## How it works
 
@@ -119,6 +141,11 @@ Vim is built like on Unix, with these differences, see `src/os_wasm.c`:
   Vim uses are in `os_wasm.c`.  The builtin xterm termcap entry is used, with
   a few additions for colors.
 
+- **Translated messages.**  The C library of Emscripten has `gettext()`, but
+  it does not convert between encodings.  The `Makefile` converts the message
+  files to UTF-8 and puts them in `$VIMRUNTIME/lang/XX/LC_MESSAGES/vim.mo`,
+  where `XX` is the locale name without `.UTF-8`.
+
 `vim_library.js` is the JavaScript side of `os_wasm.c`.  `vimwasm.js` is not
 required, it is one way to use the `Module` interface mentioned above.
 
@@ -126,8 +153,8 @@ required, it is one way to use the `Module` interface mentioned above.
 
 - No shell commands, jobs, channels or terminal window: there is no operating
   system to run programs.
-- No translations: `--disable-nls` is used.  This requires building libintl
-  for WebAssembly and including the message files.
+- Only messages are translated, the C library has no locale data for dates
+  and the like.
 - The clipboard is not connected.  The `osc52` package together with the
   xterm.js clipboard addon can be used.  A clipboard provider that uses the
   browser API directly would be better.

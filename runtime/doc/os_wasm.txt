@@ -1,4 +1,4 @@
-*os_wasm.txt*	For Vim version 9.2.  Last change: 2026 Dec 01
+*os_wasm.txt*	For Vim version 9.2.  Last change: 2026 Dec 05
 
 
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
@@ -29,6 +29,11 @@ The browser must support JSPI (JavaScript Promise Integration).  It is used to
 suspend Vim while it waits for a typed character or sleeps, without blocking
 the browser.  No special HTTP headers are needed on the web server.
 
+Messages are translated.  $LANG is set from the language of the browser,
+e.g. "de_DE.UTF-8", unless the web page specifies something else.  To use
+another language for messages: >
+	:language messages fr_FR.UTF-8
+
 ==============================================================================
 2. Compiling Vim					*wasm-compiling*
 
@@ -53,7 +58,8 @@ There is no operating system that Vim can use, therefore:
 - Other programs cannot be started.  Shell commands, such as |:!| and
   |system()|, fail with "Cannot fork".  There is no |job| and |channel|
   support and no |terminal| window.
-- The translated messages and menus are not available.
+- Only messages are translated.  There are no menu translations and
+  |strftime()| uses English names.
 - The system clipboard cannot be accessed directly.  If the terminal emulator
   supports the OSC 52 escape sequence then the |package-osc52| can be used.
 - The depth of nested function calls is limited by the stack size that the
