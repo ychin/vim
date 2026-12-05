@@ -112,6 +112,47 @@ mch_wasm_delay(long msec)
     last_yield = emscripten_get_now();
 }
 
+#if defined(HAVE_LOCALE_H) || defined(X_LOCALE)
+/*
+ * Return the names of the available locales in allocated memory, separated by
+ * a NL, for completion of ":language".  The "locale -a" command cannot be
+ * run and the C library accepts any name, thus use the languages for which
+ * translated messages are available, which is what matters.
+ * Returns NULL when out of memory.
+ */
+    char_u *
+mch_wasm_locales(void)
+{
+    garray_T	    ga;
+    int		    mustfree = FALSE;
+    char_u	    *rtp = vim_getenv((char_u *)"VIMRUNTIME", &mustfree);
+    DIR		    *dirp = NULL;
+    struct dirent   *dp;
+
+    ga_init2(&ga, 1, 200);
+    if (rtp != NULL)
+    {
+	vim_snprintf((char *)NameBuff, MAXPATHL, "%s/lang", rtp);
+	dirp = opendir((char *)NameBuff);
+	if (mustfree)
+	    vim_free(rtp);
+    }
+    if (dirp != NULL)
+    {
+	while ((dp = readdir(dirp)) != NULL)
+	    if (dp->d_name[0] != '.')
+	    {
+		ga_concat(&ga, (char_u *)dp->d_name);
+		ga_append(&ga, NL);
+	    }
+	closedir(dirp);
+    }
+    ga_concat(&ga, (char_u *)"C");
+    ga_append(&ga, NUL);
+    return (char_u *)ga.ga_data;
+}
+#endif
+
 #if defined(FEAT_RELTIME)
 /*
  * Stop any active timeout.

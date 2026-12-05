@@ -420,7 +420,9 @@ find_locales(void)
 
     // Find all available locales by running command "locale -a".  If this
     // doesn't work we won't have completion.
-# ifndef MSWIN
+# ifdef __EMSCRIPTEN__
+    locale_list = mch_wasm_locales();
+# elif !defined(MSWIN)
     locale_list = get_cmd_output((char_u *)"locale -a",
 						    NULL, SHELL_SILENT, NULL);
 # else
